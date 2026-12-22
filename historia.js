@@ -31,7 +31,7 @@ window.HISTORIA = {
     { foto: `fotos/lembranca-07.jpg`, titulo: `Meu lugar preferido`, legenda: `Você linda como sempre, e eu aproveitando para te abraçar.` },
     { foto: `fotos/lembranca-08.jpg`, titulo: `A gente em uma foto`, legenda: `Se pedissem uma foto que nos representasse era essa, a gente com roupa combinando e eu no melhor lugar do mundo, seu abraço.` },
     { foto: `fotos/lembranca-09.jpg`, titulo: `Um beijo no rosto`, legenda: `Essa é daquelas fotos que eu olho e dá saudade na hora.` },
-    { foto: `fotos/lembranca-10.jpg`, titulo: `Abraço apertado`, legenda: `Não sei como você me aguentou, mas sei que sinto uma saudade enorme.` },
+    { foto: `fotos/lembranca-10.jpg`, titulo: `Abraço apertado`, legenda: `Não sei como você me aguentou nesse dia, mas 30 segundos longe já me dá uma saudade enorme do seu abraço.` },
   ],
 
   // Os 3 presentes. tipo é o título grande do bilhete: `Vale`, `Promessa`, `Carta`....
