@@ -7,55 +7,50 @@ const NL = H.lembrancas.length, TOTAL = NL + H.presentes.length + 1;
 const abertos = new Set();
 let jaConcluiu = false;
 
-/* ---------- estados: introducao, apagada, acesa, modal, concluido ---------- */
+/* ---------- estados: carregando, introducao, apagada, acesa, modal, concluido ---------- */
 function estado(e) { corpo.dataset.estado = e; }
+const espera = ms => new Promise(r => setTimeout(r, calmo ? 0 : ms));
+const MOLA = 'cubic-bezier(.22,1,.36,1)';
+const anima = (el, quadros, ms, easing = MOLA) => el.animate(quadros, { duration: calmo ? 1 : ms, easing, fill: 'both' });
 
-/* ---------- desenho da vila ---------- */
-const pinheiro = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-3 0h6v12h-6z" fill="#3b2a35"/><path d="M0-78L17-42H9L25-18H14L32 4H-32L-14-18H-25L-9-42H-17Z"/></g>`;
-const casa = (x, y, s, c, t, cedo = '') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M22-74h11v28h-11z" fill="${c}"/><path d="M-36-40H36V4H-36Z" fill="${c}"/><path d="M-46-37L0-76 46-37Z" fill="${t}"/><path d="M-46-37L0-76 46-37 38-37 0-66-38-37Z" fill="#f2f8f7"/><path class="jan ${cedo}" d="M-25-26h15v15h-15zM10-26h15v15h-15z"/><path d="M-6-20H6V4H-6Z" fill="#0a2a3a"/></g>`;
-$('vila').innerHTML = `<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice">
-<path fill="#4d7480" d="M0 175Q140 70 300 150T590 120T900 140T1200 100V420H0Z"/>
-${[[60,150,.7],[250,140,.8],[440,150,.65],[500,140,.8],[690,138,.7],[745,146,.85],[960,140,.8],[1130,125,.7]].map(p => pinheiro(...p, '#2c5a66')).join('')}
-<path fill="#a9c8cb" d="M0 235Q200 140 430 215T820 200T1200 190V420H0Z"/>
-${casa(150,212,.95,'#b04a5a','#6d2b42')}${casa(330,205,.8,'#d98a6a','#8a3d49','cedo')}${casa(462,226,.9,'#7a4b6b','#46304f','cedo')}${casa(590,232,.72,'#c8606a','#6d2b42','cedo')}${casa(733,220,.95,'#d98a6a','#8a3d49','cedo')}${casa(900,208,.8,'#7a4b6b','#46304f')}${casa(1070,206,1,'#b04a5a','#6d2b42')}
-${[[60,250,1],[240,240,1.1],[400,250,1],[525,258,.8],[665,256,.9],[810,246,1.1],[985,236,1],[1160,235,1.1]].map(p => pinheiro(...p, '#1c4a50')).join('')}
-<path fill="#dbeaea" d="M0 290Q260 225 520 275T1200 250V420H0Z"/><path fill="#f2f8f7" d="M0 350Q330 290 640 330T1200 325V420H0Z"/></svg>`;
+/* ---------- itens sobre a árvore (posições em pixels da imagem de 1024x1536) ---------- */
+const VIDROS = ['vermelha', 'dourada', 'rosa', 'petroleo'].map(n => `imagens/bola-${n}.webp`);
+const POS = [[505,290],[398,455],[628,500],[298,690],[590,722],[196,925],[440,915],[792,945],[330,1120],[655,1135]];
+const VIDRO = [0, 1, 3, 2, 0, 3, 1, 2, 0, 1];
+const vidro = i => VIDROS[VIDRO[i % 10]];
+const PRES = [[205, 1246], [492, 1290], [812, 1240]];
+const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
+$('itens').innerHTML = H.lembrancas.map((l, i) => { const [x, y] = POS[i % 10];
+  return `<button type="button" class="item enfeite" data-tipo="bola" data-i="${i}" aria-label="Lembrança ${i + 1}" style="left:${pc(x, 1024)};top:${pc(y - 20, 1536)};--t:${(2.6 + (i * 7 % 10) / 6).toFixed(2)}s;--a:-${(i * 1.7 % 5).toFixed(1)}s;--d:${(y / 700).toFixed(2)}s"><span class="corpo"><img src="${vidro(i)}" alt=""><img class="mini" data-foto="${i}" alt=""></span></button>`; }).join('')
+  + H.presentes.map((p, i) => { const [x, y] = PRES[i % 3]; return `<button type="button" class="item presente" data-tipo="presente" data-i="${i}" aria-label="Presente ${i + 1}" style="left:${pc(x, 1024)};top:${pc(y, 1536)};--d:2.2s"><span class="corpo"><img src="imagens/presente-${i % 3 + 1}.webp" alt=""></span></button>`; }).join('')
+  + `<button type="button" class="item topo-estrela" data-tipo="estrela" aria-label="Estrela: acender a árvore"><span class="corpo"><span class="halo"></span><img src="imagens/estrela.webp" alt="" style="position:relative"></span></button>`;
 
-{ let q = 7; const z = () => (q = q * 16807 % 2147483647) / 2147483647;
-  document.querySelector('.estrelas').innerHTML = `<svg>${Array.from({ length: 90 }, () => `<circle cx="${(z() * 100).toFixed(1)}%" cy="${(z() ** 1.4 * 100).toFixed(1)}%" r="${(.6 + z()).toFixed(1)}" fill="${z() > .8 ? '#ffe3a1' : '#fff'}" opacity="${(.4 + z() * .6).toFixed(2)}"/>`).join('')}</svg>`; }
-
-/* ---------- desenho da árvore: camadas de papel recortado ---------- */
-function camada(topo, base, meia, topoMeia, cor, n) {
-  const l = meia * 2 / n; let d = `M${200 - topoMeia} ${topo}Q${200 - meia * .45} ${(topo + base) / 2} ${200 - meia} ${base}`;
-  for (let i = 0; i < n; i++) d += `a${l / 2} ${l / 2.6} 0 0 0 ${l} 0`;
-  d += `Q${200 + meia * .45} ${(topo + base) / 2} ${200 + topoMeia} ${topo}Z`;
-  return `<path d="${d}" transform="translate(0 7)" fill="#0a2a3a" opacity=".28"/><path class="camada" d="${d}" fill="${cor}"/>`;
-}
-const CAM = [[330,490,178,50,'#1d6a5c',9],[262,412,150,42,'#26806a',8],[195,334,120,34,'#1d6a5c',7],[132,254,90,22,'#26806a',6],[66,176,58,3,'#1d6a5c',5]];
-function lampadas([topo, base, meia], k) {
-  let s = ''; const n = Math.round(meia / 13);
-  for (let i = 0; i <= n; i++) { const t = i / n, x = 200 - meia * .82 + t * meia * 1.64, y = base - 24 + Math.sin(t * Math.PI) * 17 - t * 10;
-    s += `<circle class="lampada" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" style="--cor:${CORES[(i + k) % 5]};--d:${((y - 60) / 260 + t * .25).toFixed(2)}s"/>`; }
-  return s;
-}
-const POS = [[200,142],[164,208],[240,214],[130,284],[226,296],[92,362],[184,374],[290,360],[134,444],[262,448]];
-const pos = i => POS[i] || [60 + (i * 67) % 280, 440];
-const bola = (l, i) => { const [x, y] = pos(i), c = CORES[i % 4];
-  return `<g class="item" data-tipo="bola" data-i="${i}" role="button" tabindex="0" aria-label="Lembrança ${i + 1}"><g class="corpo">
-  <path d="M${x} ${y - 28}v9" stroke="#f2d9a0" stroke-width="1.5"/><rect x="${x - 5}" y="${y - 22}" width="10" height="6" rx="1.5" fill="#d9a441"/>
-  <circle cx="${x}" cy="${y}" r="17.5" fill="${c}"/><path d="M${x - 17} ${y - 3}q17 8 34 0v7q-17 8-34 0z" fill="#fff" opacity=".45"/>
-  <g class="visto"><clipPath id="c${i}"><circle cx="${x}" cy="${y}" r="14.5"/></clipPath><image data-foto="${i}" x="${x - 14.5}" y="${y - 14.5}" width="29" height="29" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${i})"/></g></g>
-  <circle class="foco" cx="${x}" cy="${y}" r="24" pointer-events="all"/></g>`; };
-const CAIXAS = [{ x: 82, w: 78, h: 56, c: '#c42f4b', f: '#ffcf5c' }, { x: 200, w: 92, h: 48, c: '#f3b6a8', f: '#c42f4b' }, { x: 318, w: 72, h: 64, c: '#ffcf5c', f: '#17525f' }];
-const caixa = (p, i) => { const k = CAIXAS[i % 3], b = 598, x = k.x - k.w / 2, y = b - k.h;
-  return `<g class="item presente" data-tipo="presente" data-i="${i}" role="button" tabindex="0" aria-label="Presente ${i + 1}"><g class="corpo">
-  <rect x="${x}" y="${y}" width="${k.w}" height="${k.h}" rx="3" fill="${k.c}"/><rect x="${k.x - 6}" y="${y}" width="12" height="${k.h}" fill="${k.f}"/>
-  <g class="tampa-svg"><path d="M${k.x} ${y - 9}c-26-4-26-24-12-22 8 1 12 14 12 22 0-8 4-21 12-22 14-2 14 18-12 22z" fill="none" stroke="${k.f}" stroke-width="5"/><rect x="${x - 5}" y="${y - 10}" width="${k.w + 10}" height="15" rx="3" fill="${k.c}"/><rect x="${x - 5}" y="${y - 10}" width="${k.w + 10}" height="15" rx="3" fill="#fff" opacity=".2"/><rect x="${k.x - 6}" y="${y - 10}" width="12" height="15" fill="${k.f}"/></g></g>
-  <rect class="foco" x="${x - 8}" y="${y - 32}" width="${k.w + 16}" height="${k.h + 36}" rx="8" pointer-events="all"/></g>`; };
-function pontas(n, R, r) { let s = ''; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, q = i % 2 ? r : R; s += `${(200 + q * Math.cos(a)).toFixed(1)},${(48 + q * Math.sin(a)).toFixed(1)} `; } return s; }
-$('svgArvore').innerHTML = `<ellipse cx="200" cy="600" rx="190" ry="15" fill="#0a2a3a" opacity=".16"/><path d="M180 480h40l6 92h-52z" fill="#6b3f3c"/>
-${CAM.map((c, k) => camada(...c) + lampadas(c, k)).join('')}${H.lembrancas.map(bola).join('')}${H.presentes.map(caixa).join('')}
-<g class="item topo-estrela" data-tipo="estrela" role="button" tabindex="0" aria-label="Estrela: acender a árvore"><g class="corpo"><polygon class="raios" points="${pontas(8, 50, 15)}" fill="#ffcf5c" opacity=".3"/><polygon class="estrela-forma" points="${pontas(5, 30, 14)}" stroke="#fff3cf" stroke-width="3" stroke-linejoin="round"/></g><circle class="foco" cx="200" cy="48" r="36" pointer-events="all"/></g>`;
+/* ---------- luzes: um cometa desce em espiral e acende cada lâmpada ---------- */
+const Luzes = (() => {
+  const c = $('luzes'), g = c.getContext('2d'), DUR = 3400;
+  const larg = y => { const p = [[120,30],[300,150],[500,225],[700,310],[900,385],[1100,425],[1330,450]]; for (let i = 1; i < p.length; i++) if (y <= p[i][0]) { const [a, b] = p[i - 1], [d, e] = p[i]; return b + (e - b) * (y - a) / (d - a); } return 450; };
+  const esp = t => { const y = 130 + 1150 * t ** .92, a = t * Math.PI * 15; return { x: 508 + larg(y) * Math.sin(a), y: y + Math.cos(a) * 26, frente: Math.cos(a) }; };
+  const pts = []; let u = null;
+  for (let t = 0; t < 1; t += .0004) { const p = esp(t); if (p.frente < .12) { u = null; continue; } if (!u || Math.hypot(p.x - u.x, p.y - u.y) > 46) { pts.push({ x: p.x + Math.sin(t * 9e3) * 7, y: p.y + Math.cos(t * 7e3) * 9, t, f: Math.random() * 7, v: .5 + Math.random() * 1.1, cor: pts.length % 6 === 3 ? 1 : 0 }); u = p; } }
+  const sprite = cores => { const s = document.createElement('canvas'); s.width = s.height = 64; const q = s.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); cores.forEach(([o, k]) => r.addColorStop(o, k)); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return s; };
+  const S = [sprite([[0, '#fffdf2'], [.09, '#fff0c0'], [.2, '#ffc24ea0'], [.5, '#ff9d2a2e'], [1, '#ff9d2a00']]), sprite([[0, '#fff'], [.1, '#ffe0d4'], [.22, '#ff8f7d99'], [.5, '#ff5d5d26'], [1, '#ff5d5d00']])];
+  let k = 1, t0 = 0, vivo = false, fagulhas = [], ant = 0;
+  const medir = () => { const r = Math.min(devicePixelRatio || 1, 2); c.width = c.clientWidth * r; c.height = c.clientHeight * r; k = c.width / (1024 * 1.3); };
+  const ponto = (s, x, y, d, a) => { g.globalAlpha = a; g.drawImage(s, (x + 153.6) * k - d * k / 2, (y + 153.6) * k - d * k / 2, d * k, d * k); };
+  function quadro(agora) {
+    if (!vivo) return; requestAnimationFrame(quadro);
+    if (corpo.dataset.estado === 'concluido') return;
+    const dt = Math.min(50, agora - ant) / 1000; ant = agora; const e = calmo ? 2 : (agora - t0) / DUR, suave = e < 1 ? e * e * (3 - 2 * e) : 1;
+    g.clearRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'lighter';
+    for (const p of pts) { const d = e >= 1 ? 1 : Math.min(1, Math.max(0, (suave - p.t) * 14)); if (!d) continue;
+      const estouro = e < 1.3 ? Math.max(0, 1 - Math.abs(suave - p.t) * 12) : 0, tw = calmo ? .85 : .72 + .28 * Math.sin(agora / 1000 * p.v * 2 + p.f); ponto(S[p.cor], p.x, p.y, 62 + estouro * 70, d * tw); }
+    if (e < 1) { const p = esp(suave), a = .35 + .65 * Math.max(0, p.frente); ponto(S[0], p.x, p.y, 210, a); if (p.frente > -.2) for (let i = 0; i < 3; i++) fagulhas.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 130, vy: (Math.random() - .6) * 110, v: 1 }); }
+    fagulhas = fagulhas.filter(f => (f.v -= dt * .9) > 0); for (const f of fagulhas) { f.vy += 150 * dt; f.x += f.vx * dt; f.y += f.vy * dt; ponto(S[0], f.x, f.y, 34 * f.v + 6, f.v); }
+    g.globalAlpha = 1;
+  }
+  addEventListener('resize', () => vivo && medir());
+  return { acender() { medir(); vivo = true; t0 = ant = performance.now(); requestAnimationFrame(quadro); } };
+})();
 
 /* ---------- varal de progresso ---------- */
 const catenaria = t => 10 + Math.sin(t * Math.PI) * 14;
@@ -68,7 +63,7 @@ function marcar(tipo, i = 0) { abertos.add(tipo + i); document.querySelector(tip
 const provisoria = n => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f3c9bd"/><circle cx="112" cy="128" r="34" fill="#c42f4b"/><circle cx="188" cy="128" r="34" fill="#17525f"/><path d="M50 262q0-86 62-86 38 0 38 40 0-40 38-40 62 0 62 86z" fill="#8f1f3a"/><text x="150" y="55" font-family="sans-serif" font-size="22" text-anchor="middle" fill="#263a40">${n}</text></svg>`);
 function carregar(src, nome) { return new Promise(ok => { const im = new Image(); im.onload = () => ok(src); im.onerror = () => ok(provisoria(nome)); im.src = src; }); }
 const fotos = H.lembrancas.map((l, i) => carregar(l.foto, `Foto ${i + 1}`));
-fotos.forEach((p, i) => p.then(s => document.querySelector(`[data-foto="${i}"]`).setAttribute('href', s)));
+fotos.forEach((p, i) => p.then(s => document.querySelector(`[data-foto="${i}"]`).setAttribute('src', s)));
 const fotosCarta = H.carta.fotos.map((f, i) => carregar(f.foto, `Foto da carta ${i + 1}`));
 
 /* ---------- música ---------- */
@@ -92,42 +87,67 @@ const Som = (() => {
     tag = new Audio(H.musica); tag.loop = true; tag.volume = .7; tag.muted = mudo; tag.play().catch(() => { tag = null; caixinha(); }); } };
 })();
 
-/* ---------- janelas ---------- */
-function abrir(d) { estado('modal'); d.showModal(); }
-function aoFechar() { if (abertos.size === TOTAL && !jaConcluiu) { jaConcluiu = true; setTimeout(concluir, 700); } else estado('acesa'); }
+/* ---------- janelas: cada item voa do lugar dele na árvore e volta ---------- */
+let origem = null, saindo = false;
+const noTree = (t, i) => document.querySelector(`[data-tipo=${t}]${t === 'estrela' ? '' : `[data-i="${i}"]`}`);
+function salto(peca, item) { const a = item.querySelector('.corpo').getBoundingClientRect(), b = peca.getBoundingClientRect(); return `translate(${a.x + a.width / 2 - b.x - b.width / 2}px,${a.y + a.height / 2 - b.y - b.height / 2}px) scale(${a.width / b.width})`; }
+function abrir(d, peca) {
+  estado('modal'); d.classList.remove('saindo'); d.showModal(); d.scrollTop = 0;
+  if (peca) { peca.getAnimations().forEach(a => a.cancel()); d.style.overflow = 'visible'; const de = salto(peca, origem); origem.classList.add('fora'); return anima(peca, [{ transform: de }, { transform: 'none' }], 900).finished.then(() => { d.style.overflow = ''; }, () => {}); }
+}
+async function sair(d) {
+  if (saindo) return; saindo = true;
+  const peca = d.id === 'dlgBola' ? document.querySelector('.bola') : d.id === 'dlgPresente' ? $('caixa') : null;
+  if (d.id === 'dlgPresente') { palco.classList.remove('sobe'); await espera(1150); }
+  d.classList.add('saindo');
+  textoEl.getAnimations().forEach(x => x instanceof CSSAnimation || x.cancel());
+  if (peca) { d.scrollTop = 0; d.style.overflow = palco.style.overflow = 'visible'; peca.getAnimations().forEach(a => a.cancel()); await anima(peca, [{ transform: 'none' }, { transform: salto(peca, origem) }], 750, 'cubic-bezier(.5,0,.2,1)').finished.catch(() => {}); origem.classList.remove('fora'); }
+  else await espera(450);
+  d.close(); d.style.overflow = ''; if (peca) peca.getAnimations().forEach(a => a.cancel());
+  d.classList.remove('saindo'); saindo = false; aoFechar();
+}
+function aoFechar() { if (abertos.size === TOTAL && !jaConcluiu) { jaConcluiu = true; setTimeout(concluir, 1100); } else estado('acesa'); }
 document.querySelectorAll('.dlg').forEach(d => {
-  const sair = () => d.id === 'dlgPresente' ? guardar() : d.close();
-  d.querySelector('.fechar').onclick = sair;
-  d.addEventListener('cancel', e => { e.preventDefault(); sair(); });
-  d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) sair(); } });
-  d.addEventListener('close', aoFechar);
+  d.querySelector('.fechar').onclick = () => sair(d);
+  d.addEventListener('cancel', e => { e.preventDefault(); sair(d); });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); sair(d); } });
+  d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) sair(d); } });
 });
 
 let atual = 0;
-async function mostrarBola(i, lado = 0) {
-  atual = (i + NL) % NL; const eu = atual, l = H.lembrancas[eu], b = document.querySelector('.bola');
-  marcar('bola', eu); b.style.setProperty('--cor', CORES[eu % 4]);
-  $('bolaTitulo').textContent = l.titulo; $('bolaLegenda').textContent = l.legenda; $('bolaNum').textContent = `${eu + 1} de ${NL}`;
-  const s = await fotos[eu]; if (eu !== atual) return;
-  $('bolaFoto').src = s; $('bolaFoto').alt = l.titulo;
-  if (lado) { b.style.setProperty('--lado', lado * 9 + 'deg'); b.classList.remove('troca'); void b.offsetWidth; b.classList.add('troca'); }
+const bolaEl = document.querySelector('.bola'), textoEl = document.querySelector('.bola-texto');
+function preencher(i) {
+  atual = i; const l = H.lembrancas[i]; marcar('bola', i); $('bolaVidro').src = vidro(i);
+  $('bolaTitulo').textContent = l.titulo; $('bolaLegenda').textContent = l.legenda; $('bolaNum').textContent = `${i + 1} de ${NL}`;
+  $('bolaFoto').alt = l.titulo; $('bolaFoto').removeAttribute('src'); fotos[i].then(s => { if (atual === i) $('bolaFoto').src = s; });
 }
-$('bolaAnt').onclick = () => mostrarBola(atual - 1, -1);
-$('bolaProx').onclick = () => mostrarBola(atual + 1, 1);
-$('dlgBola').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') mostrarBola(atual - 1, -1); if (e.key === 'ArrowRight') mostrarBola(atual + 1, 1); });
+let trocando = false;
+async function trocar(lado) {
+  if (trocando || saindo) return; trocando = true;
+  const fora = -lado * innerWidth * .75;
+  const some = anima(bolaEl, [{ transform: 'none', opacity: 1 }, { transform: `translateX(${fora}px) rotate(${-lado * 16}deg)`, opacity: 0 }], 320, 'cubic-bezier(.5,0,.8,.4)');
+  anima(textoEl, [{ opacity: 1 }, { opacity: 0 }], 250); await some.finished.catch(() => {});
+  if (!saindo) { origem.classList.remove('fora'); preencher((atual + lado + NL) % NL); origem = noTree('bola', atual); origem.classList.add('fora');
+    anima(bolaEl, [{ transform: `translateX(${-fora}px) rotate(${lado * 16}deg)`, opacity: 0 }, { transform: 'translateX(0) rotate(-3deg)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], 850);
+    anima(textoEl, [{ opacity: 0, transform: `translateX(${lado * 24}px)` }, { opacity: 1, transform: 'none' }], 700); }
+  await espera(260); trocando = false;
+}
+$('bolaAnt').onclick = () => trocar(-1);
+$('bolaProx').onclick = () => trocar(1);
+$('dlgBola').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') trocar(-1); if (e.key === 'ArrowRight') trocar(1); });
 { let x0, y0; const d = $('dlgBola'); d.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  d.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mostrarBola(atual + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }); }
+  d.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) trocar(dx < 0 ? 1 : -1); }); }
 
-const palco = document.querySelector('.palco'); let guardando = false;
-function mostrarPresente(i) {
-  const p = H.presentes[i], k = CAIXAS[i % 3]; marcar('presente', i);
-  palco.style.setProperty('--cor', k.c); palco.style.setProperty('--fita', k.f); palco.classList.remove('sobe');
+const palco = document.querySelector('.palco');
+async function mostrarPresente(i) {
+  const p = H.presentes[i], n = i % 3 + 1; origem = noTree('presente', i); marcar('presente', i);
+  $('caixaCorpo').src = `imagens/presente-${n}-caixa.webp`; $('caixaTampa').src = `imagens/presente-${n}-tampa.webp`; palco.classList.remove('sobe'); palco.style.overflow = 'visible';
   $('cartao').className = 'cartao ' + (p.tipo === 'vale' ? 'vale' : 'bilhete');
   $('presTitulo').textContent = p.titulo; $('presTexto').textContent = p.texto; $('presValidade').textContent = p.validade || ''; $('presValidade').hidden = !p.validade;
-  abrir($('dlgPresente')); setTimeout(() => palco.classList.add('sobe'), calmo ? 0 : 450);
+  await Promise.race([Promise.all([$('caixaCorpo').decode(), $('caixaTampa').decode()]).catch(() => {}), espera(800)]);
+  await abrir($('dlgPresente'), $('caixa')); if (!saindo) palco.classList.add('sobe');
 }
-function guardar() { if (guardando) return; guardando = true; palco.classList.remove('sobe'); setTimeout(() => { guardando = false; $('dlgPresente').close(); }, calmo ? 0 : 950); }
-$('presGuardar').onclick = guardar;
+$('presGuardar').onclick = () => sair($('dlgPresente'));
 
 const inicio = new Date(H.inicio);
 function tempo() {
@@ -140,9 +160,10 @@ function tempo() {
   $('contador').innerHTML = v.map(([n, u, p]) => `<div><b>${n}</b>${n === 1 ? u : p}</div>`).join('');
 }
 let relogio;
-function mostrarEstrela() { marcar('estrela'); $('parteContador').hidden = false; $('parteCarta').hidden = true; tempo(); relogio = setInterval(tempo, 1000); abrir($('dlgEstrela')); }
+function mostrarEstrela() { marcar('estrela'); $('parteContador').hidden = false; $('parteCarta').hidden = true; $('abrirCarta').classList.remove('abrindo'); tempo(); relogio = setInterval(tempo, 1000); abrir($('dlgEstrela')); }
 $('dlgEstrela').addEventListener('close', () => clearInterval(relogio));
 $('abrirCarta').onclick = async () => {
+  if ($('abrirCarta').classList.contains('abrindo')) return; $('abrirCarta').classList.add('abrindo'); await espera(1350); if (saindo || !$('dlgEstrela').open) return;
   const c = $('parteCarta'), fs = await Promise.all(fotosCarta), el = (t, x, k) => { const e = document.createElement(t); if (x) e.textContent = x; if (k) e.className = k; return e; };
   c.replaceChildren(el('h2', H.carta.titulo));
   const ps = H.carta.texto.trim().split(/\n\s*\n/), passo = Math.max(1, Math.ceil(ps.length / (fs.length + 1))); let f = 0;
@@ -157,30 +178,35 @@ function tocar(g) {
   const t = g.dataset.tipo, i = +g.dataset.i;
   if (corpo.dataset.estado === 'apagada') { if (t === 'estrela') acender(); return; }
   if (corpo.dataset.estado !== 'acesa') return;
-  if (t === 'bola') { mostrarBola(i); abrir($('dlgBola')); } else if (t === 'presente') mostrarPresente(i); else mostrarEstrela();
+  if (t === 'bola') { origem = g; textoEl.getAnimations().forEach(a => a instanceof CSSAnimation || a.cancel()); preencher(i); abrir($('dlgBola'), bolaEl); } else if (t === 'presente') { estado('modal'); mostrarPresente(i); } else mostrarEstrela();
 }
-$('svgArvore').addEventListener('click', e => { const g = e.target.closest('.item'); if (g) tocar(g); });
-$('svgArvore').addEventListener('keydown', e => { const g = e.target.closest('.item'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tocar(g); } });
-function acender() { corpo.classList.add('lit'); Som.iniciar(); document.querySelector('.topo-estrela').setAttribute('aria-label', 'Estrela: nosso tempo juntos e a carta'); estado('acesa'); }
+$('itens').addEventListener('click', e => { const g = e.target.closest('.item'); if (g) tocar(g); });
+function acender() { corpo.classList.add('lit'); Som.iniciar(); Luzes.acender(); anima(document.querySelector('.topo-estrela img'), [{ transform: 'scale(1)' }, { transform: 'scale(1.35) rotate(8deg)', offset: .3 }, { transform: 'none' }], 1300); document.querySelector('.topo-estrela').setAttribute('aria-label', 'Estrela: nosso tempo juntos e a carta'); estado('acesa'); }
 
 /* ---------- introdução ---------- */
 document.querySelector('.intro-para').textContent = `Para ${H.para}`; document.querySelector('.intro-de').textContent = `com amor, ${H.de}`;
 let fimIntro;
 function entrar() { if (corpo.dataset.estado !== 'introducao') return; clearTimeout(fimIntro); estado('apagada'); $('arvore').inert = false; }
 $('intro').onclick = entrar;
-fimIntro = setTimeout(entrar, 5500);
+const prontas = [...document.querySelectorAll('.fundo img,.pinheiro,.item img:not(.mini)')].map(im => im.decode().catch(() => {}));
+for (const n of [1, 2, 3]) for (const q of ['caixa', 'tampa']) new Image().src = `imagens/presente-${n}-${q}.webp`;
+Promise.race([Promise.all(prontas), new Promise(r => setTimeout(r, 7000))]).then(() => { estado('introducao'); fimIntro = setTimeout(entrar, 5500); });
 
 /* ---------- final ---------- */
 $('finalTitulo').textContent = H.final.titulo; $('finalTexto').textContent = H.final.texto;
 if (H.final.imagem) { const im = $('finalImg'); im.onload = () => im.hidden = false; im.src = H.final.imagem; }
 $('coracoes').innerHTML = Array.from({ length: 22 }, (_, i) => { const w = 16 + (i * 13) % 34; return `<svg viewBox="0 0 24 24" width="${w}" style="left:${(i * 37) % 100}%;--b:${(i * 23) % 100}%;--dx:${(i * 29) % 90 - 45}px;--r:${(i * 31) % 60 - 30}deg;animation-duration:${7 + (i * 7) % 8}s;animation-delay:${-(i * 5) % 13}s"><path d="M12 21C-4 11 3 2 8 3c2 0 4 2 4 4 0-2 2-4 4-4 5-1 12 8-4 18z"/></svg>`; }).join('');
 function concluir() { estado('concluido'); $('final').hidden = false; $('arvore').inert = true; $('finalTitulo').focus(); }
-$('rever').onclick = () => { $('final').hidden = true; $('arvore').inert = false; estado('acesa'); document.querySelector('.topo-estrela').focus({ focusVisible: false }); };
+$('rever').onclick = async () => { $('final').classList.add('saindo'); await espera(800); $('final').classList.remove('saindo'); $('final').hidden = true; $('arvore').inert = false; estado('acesa'); document.querySelector('.topo-estrela').focus({ focusVisible: false }); };
 $('recomecar').onclick = () => location.reload();
 
-/* ---------- neve ---------- */
-{ const c = $('neve'), g = c.getContext('2d'); let W, A, fl;
-  const medir = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; A = innerHeight; c.width = W * r; c.height = A * r; g.setTransform(r, 0, 0, r, 0, 0); fl = Array.from({ length: Math.min(120, Math.round(W * A / 7000)) }, () => ({ x: Math.random() * W, y: Math.random() * A, r: 1 + Math.random() * 2.2, v: .3 + Math.random() * .7, f: Math.random() * 6 })); };
-  const pinta = t => { g.clearRect(0, 0, W, A); g.fillStyle = '#ffffffc8'; g.beginPath(); for (const p of fl) { p.y += p.v; if (p.y > A + 4) { p.y = -4; p.x = Math.random() * W; } const x = p.x + Math.sin(t / 1400 + p.f) * 12; g.moveTo(x + p.r, p.y); g.arc(x, p.y, p.r, 0, 7); } g.fill(); if (!calmo) requestAnimationFrame(pinta); };
+/* ---------- neve em três profundidades ---------- */
+{ const c = $('neve'), g = c.getContext('2d'); let W, A, fl, ant = 0;
+  const floco = document.createElement('canvas'); floco.width = floco.height = 32; { const q = floco.getContext('2d'), r = q.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, '#fff'); r.addColorStop(.35, '#ffffffd0'); r.addColorStop(1, '#fff0'); q.fillStyle = r; q.fillRect(0, 0, 32, 32); }
+  const medir = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; A = innerHeight; c.width = W * r; c.height = A * r; g.setTransform(r, 0, 0, r, 0, 0);
+    fl = Array.from({ length: Math.min(170, Math.round(W * A / 4200)) }, (_, i) => { const z = i % 14 === 0 ? 1 : i % 3 === 0 ? .45 : .2; return { x: Math.random() * W, y: Math.random() * A, d: 3 + z * 11 + Math.random() * 2, v: 16 + z * 52 + Math.random() * 8, o: z === 1 ? .4 : .45 + z * .7, f: Math.random() * 7, a: 6 + z * 26 }; }); };
+  const pinta = t => { const dt = Math.min(50, t - ant) / 1000; ant = t; g.clearRect(0, 0, W, A); const vento = Math.sin(t / 9000) * 10;
+    for (const p of fl) { p.y += p.v * dt; p.x += vento * dt * p.v / 40; if (p.y > A + 14) { p.y = -14; p.x = Math.random() * W; } if (p.x < -30) p.x = W + 20; if (p.x > W + 30) p.x = -20; g.globalAlpha = p.o; g.drawImage(floco, p.x + Math.sin(t / 1700 + p.f) * p.a - p.d / 2, p.y - p.d / 2, p.d, p.d); }
+    if (!calmo) requestAnimationFrame(pinta); };
   medir(); let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg || innerHeight > A) { larg = innerWidth; medir(); if (calmo) pinta(0); } }); pinta(0); }
 })();
