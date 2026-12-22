@@ -211,13 +211,13 @@ body:not([data-estado=introducao]) .seta{opacity:0}
 .vale-topo{display:flex;justify-content:center;gap:9px;align-items:center;font-size:.95rem;color:var(--vermelho)}
 .vale-topo svg{width:13px;fill:currentColor}
 .vale h2{font-size:min(2.7rem,6.4svh);line-height:1.05;color:var(--vermelho);margin:.1rem 0 .5rem}
-.vale-img{width:100%;height:min(150px,20svh);object-fit:cover;object-position:50% 32%;display:block;border-radius:3px}
+.vale-img{width:100%;height:min(205px,28svh);object-fit:cover;display:block;border-radius:3px}
 .vale h3{font:700 1.3rem/1.2 Overlock,sans-serif;margin:.65rem 0 .15rem;text-wrap:balance}
 .vale p{font-size:1.05rem;line-height:1.35;text-wrap:balance}
 .vale dl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:.7rem 0 .8rem;text-align:left}
 .vale dl div{border-bottom:1px solid #a98f7d;display:flex;align-items:baseline;gap:6px}
 .vale dt{font-size:.9rem}.vale dd{margin:0;font:1.5rem/1.25 Parisienne,cursive;color:#2b3f73;padding:0 5px 0 2px}
-.vale-pe{display:flex;justify-content:space-between;gap:10px;margin:0 -16px;padding:.45rem 16px;background:var(--vermelho);color:#fff8ec;font-size:.95rem;font-variant-numeric:tabular-nums}
+.vale-pe{white-space:nowrap;display:flex;justify-content:space-between;gap:10px;margin:0 -16px;padding:.45rem 16px;background:var(--vermelho);color:#fff8ec;font-size:min(.95rem,3.75vw);font-variant-numeric:tabular-nums}
 .vale-pe :only-child{margin:auto}
 
 /* tempo juntos */

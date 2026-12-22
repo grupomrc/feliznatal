@@ -22,24 +22,24 @@ window.HISTORIA = {
 
   // As 10 bolas da árvore
   lembrancas: [
-    { foto: `fotos/lembranca-01.jpg`, titulo: `Nós no espelho`, legenda: `Os dois de preto, e eu sem conseguir esconder o sorriso.` },
-    { foto: `fotos/lembranca-02.jpg`, titulo: `Prontos para a neve`, legenda: `De capacete e óculos ninguém reconhece a gente. Mas a mão dada entrega.` },
-    { foto: `fotos/lembranca-03.jpg`, titulo: `Nosso boneco de neve`, legenda: `Gorro, cachecol e olhos de tampinha. Ficou cheio de estilo.` },
-    { foto: `fotos/lembranca-04.jpg`, titulo: `Passeando com você`, legenda: `Uma rua bonita, um dia de sol e você do meu lado.` },
-    { foto: `fotos/lembranca-05.jpg`, titulo: `Luz de fim de tarde`, legenda: `O sol estava lindo, mas eu só reparei em você.` },
-    { foto: `fotos/lembranca-06.jpg`, titulo: `Nossa foto mais séria`, legenda: `Se alguém perguntar como a gente é de verdade, eu mostro essa.` },
+    { foto: `fotos/lembranca-01.jpg`, titulo: `Nós no espelho`, legenda: `Nós dois estávamos arrumadinhos, e você estava tão linda que eu não conseguia nem esconder o sorriso.` },
+    { foto: `fotos/lembranca-02.jpg`, titulo: `Prontos para a aula de ski`, legenda: `Nossa primeira viagem internacional juntos, e nem preciso dizer o quanto amamos essa viagem.` },
+    { foto: `fotos/lembranca-03.jpg`, titulo: `Pitucho de neve`, legenda: `Fizemos nosso pitucho de neve que sempre sonhamos!` },
+    { foto: `fotos/lembranca-04.jpg`, titulo: `Nossa primeira foto no Chile`, legenda: `Havíamos acabado de chegar no Chile e na nossa primeira parada tiramos essa foto linda.` },
+    { foto: `fotos/lembranca-05.jpg`, titulo: `Selfie na luz do sol`, legenda: `O sol estava lindo, mas eu só reparei em você.` },
+    { foto: `fotos/lembranca-06.jpg`, titulo: `Copa do mundo`, legenda: `A copa foi triste, mas os momentos que vivemos juntos foram os melhores.` },
     { foto: `fotos/lembranca-07.jpg`, titulo: `Meu lugar preferido`, legenda: `Você linda como sempre, e eu aproveitando para te abraçar.` },
-    { foto: `fotos/lembranca-08.jpg`, titulo: `A gente em uma foto`, legenda: `Você sorrindo, eu fazendo careta e nenhum dos dois querendo soltar.` },
+    { foto: `fotos/lembranca-08.jpg`, titulo: `A gente em uma foto`, legenda: `Se pedissem uma foto que nos representasse era essa, a gente com roupa combinando e eu no melhor lugar do mundo, seu abraço.` },
     { foto: `fotos/lembranca-09.jpg`, titulo: `Um beijo no rosto`, legenda: `Essa é daquelas fotos que eu olho e dá saudade na hora.` },
-    { foto: `fotos/lembranca-10.jpg`, titulo: `Abraço apertado`, legenda: `Duas línguas de fora e o melhor abraço que existe.` },
+    { foto: `fotos/lembranca-10.jpg`, titulo: `Abraço apertado`, legenda: `Não sei como você me aguentou, mas sei que sinto uma saudade enorme.` },
   ],
 
   // Os 3 presentes. tipo é o título grande do bilhete: `Vale`, `Promessa`, `Carta`....
   // validade é opcional (deixe `` para esconder). imagem: qualquer foto da pasta "fotos"
   presentes: [
-    { tipo: `Vale`, titulo: `Um jantar a dois`, texto: `Você escolhe o lugar e eu cuido do resto.`, validade: `Válido até 14 de fevereiro`, imagem: `fotos/lembranca-09.jpg` },
-    { tipo: `Promessa`, titulo: `Continuar escolhendo você`, texto: `Todos os dias, nos fáceis e nos difíceis, e nunca deixar faltar risada.`, validade: ``, imagem: `fotos/lembranca-07.jpg` },
-    { tipo: `Vale`, titulo: `Um dia inteiro nosso`, texto: `Sem celular e sem pressa, só nós dois.`, validade: `Não vence nunca`, imagem: `fotos/lembranca-04.jpg` },
+    { tipo: `Vale`, titulo: `Um jantar a dois`, texto: `Você escolhe o lugar e eu cuido do resto.`, validade: `Até dia 31 de fevereiro de 2030`, imagem: `fotos/presente-01.jpg` },
+    { tipo: `Promessa`, titulo: `Continuar escolhendo você`, texto: `Todos os dias, nos fáceis e nos difíceis, e nunca deixar faltar risada.`, validade: ``, imagem: `fotos/presente-02.jpg` },
+    { tipo: `Vale`, titulo: `Um dia inteiro nosso`, texto: `Sem celular e sem pressa, só nós dois.`, validade: `Não vence nunca`, imagem: `fotos/presente-03.jpg` },
   ],
 
   // A carta que abre na estrela. Deixe uma linha em branco entre os parágrafos.
