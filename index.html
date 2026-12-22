@@ -9,24 +9,38 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcf5c' d='M16 2l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="estilo.css">
 </head>
-<body data-estado="carregando">
+<body data-estado="introducao">
 <div class="mundo" aria-hidden="true">
-  <picture class="fundo"><source media="(min-aspect-ratio:1/1)" srcset="imagens/fundo-computador.webp"><img src="imagens/fundo-celular.webp" alt=""></picture>
-  <div class="nevoa"></div><div class="nevoa segunda"></div>
+  <div class="camada-ceu"></div>
+  <div class="astros" id="astros"></div>
+  <div class="nuvens longe"><img src="imagens/nuvem-longe.webp" alt=""><img src="imagens/nuvem-perto.webp" alt=""></div>
+  <div class="terra">
+    <picture class="fundo"><source media="(min-aspect-ratio:1/1)" srcset="imagens/fundo-computador.webp"><img src="imagens/fundo-celular.webp" alt=""></picture>
+    <div class="aurora"></div>
+    <div class="nevoa"></div>
+  </div>
+  <div class="nuvens perto"><img src="imagens/nuvem-perto.webp" alt=""><img src="imagens/nuvem-longe.webp" alt=""></div>
+  <picture class="fundo chao-neve"><source media="(min-aspect-ratio:1/1)" srcset="imagens/fundo-computador.webp"><img src="imagens/fundo-celular.webp" alt=""></picture>
 </div>
 <div class="clarao" aria-hidden="true"></div>
 
 <main class="cena">
   <div class="arvore" id="arvore" inert>
-    <p class="dica" id="dica">Toque na estrela
-      <svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 2c4 9-3 15 0 28M5 23l7 8 7-9"/></svg>
-    </p>
     <div class="chao" aria-hidden="true"></div>
     <img class="pinheiro" src="imagens/arvore-apagada.webp" alt="">
     <img class="pinheiro acesa" src="imagens/arvore-acesa.webp" alt="">
     <canvas id="luzes" aria-hidden="true"></canvas>
     <div id="itens" role="group" aria-label="Árvore de Natal"></div>
   </div>
+  <button type="button" class="astro topo-estrela" id="estrela" data-tipo="estrela" aria-label="Tocar na estrela para começar">
+    <span class="astro-flutua">
+      <span class="halo"></span>
+      <span class="raios"><i></i><i></i><i></i><i></i></span>
+      <img src="imagens/estrela.webp" alt="">
+      <span class="nucleo"></span>
+      <span class="cintilas"><i></i><i></i><i></i><i></i><i></i></span>
+    </span>
+  </button>
 </main>
 <canvas class="neve" id="neve" aria-hidden="true"></canvas>
 
@@ -35,10 +49,10 @@
   <button class="som" id="som" type="button" aria-pressed="false" aria-label="Desligar a música"></button>
 </header>
 
-<button class="intro" id="intro" type="button">
-  <span class="intro-para"></span>
-  <span class="intro-de"></span>
-</button>
+<div class="intro" id="intro">
+  <svg class="seta" viewBox="0 0 90 80" aria-hidden="true"><path class="traco" pathLength="1" d="M82 7C86 30 71 40 60 33c-10-7 3-19 9-8 7 14-17 36-55 40"/><path class="ponta" pathLength="1" d="M27 52C22 58 18 62 13 65c6 2 12 5 18 10"/></svg>
+  <div class="mensagem" id="mensagem"></div>
+</div>
 
 <dialog id="dlgBola" class="dlg" aria-labelledby="bolaTitulo">
   <button class="fechar" type="button" aria-label="Fechar"></button>

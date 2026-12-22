@@ -10,6 +10,9 @@ window.HISTORIA = {
   para: `Carol`,
   de: `Enzo`,
 
+  // As 4 linhas da abertura. {natal} vira o número do Natal de vocês, calculado pela data de início
+  abertura: [`Feliz Natal, minha vida`, `Enzo & Carol`, `Nosso {natal} Natal juntos`, `Com amor, Enzo`],
+
   // Data em que começaram a namorar: ano-mês-dia e hora (pode deixar 00:00)
   inicio: `2025-05-24T00:00`,
 

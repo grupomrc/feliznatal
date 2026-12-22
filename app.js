@@ -7,7 +7,7 @@ const NL = H.lembrancas.length, TOTAL = NL + H.presentes.length + 1;
 const abertos = new Set();
 let jaConcluiu = false;
 
-/* ---------- estados: carregando, introducao, apagada, acesa, modal, concluido ---------- */
+/* ---------- estados: introducao, descendo, acesa, modal, concluido ---------- */
 function estado(e) { corpo.dataset.estado = e; }
 const espera = ms => new Promise(r => setTimeout(r, calmo ? 0 : ms));
 const MOLA = 'cubic-bezier(.22,1,.36,1)';
@@ -22,8 +22,7 @@ const PRES = [[205, 1246], [492, 1290], [812, 1240]];
 const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
 $('itens').innerHTML = H.lembrancas.map((l, i) => { const [x, y] = POS[i % 10];
   return `<button type="button" class="item enfeite" data-tipo="bola" data-i="${i}" aria-label="Lembrança ${i + 1}" style="left:${pc(x, 1024)};top:${pc(y - 20, 1536)};--t:${(2.6 + (i * 7 % 10) / 6).toFixed(2)}s;--a:-${(i * 1.7 % 5).toFixed(1)}s;--d:${(y / 700).toFixed(2)}s"><span class="corpo"><img src="${vidro(i)}" alt=""><img class="mini" data-foto="${i}" alt=""></span></button>`; }).join('')
-  + H.presentes.map((p, i) => { const [x, y] = PRES[i % 3]; return `<button type="button" class="item presente" data-tipo="presente" data-i="${i}" aria-label="Presente ${i + 1}" style="left:${pc(x, 1024)};top:${pc(y, 1536)};--d:2.2s"><span class="corpo"><img src="imagens/presente-${i % 3 + 1}.webp" alt=""></span></button>`; }).join('')
-  + `<button type="button" class="item topo-estrela" data-tipo="estrela" aria-label="Estrela: acender a árvore"><span class="corpo"><span class="halo"></span><img src="imagens/estrela.webp" alt="" style="position:relative"></span></button>`;
+  + H.presentes.map((p, i) => { const [x, y] = PRES[i % 3]; return `<button type="button" class="item presente" data-tipo="presente" data-i="${i}" aria-label="Presente ${i + 1}" style="left:${pc(x, 1024)};top:${pc(y, 1536)};--d:2.2s"><span class="corpo"><img src="imagens/presente-${i % 3 + 1}.webp" alt=""></span></button>`; }).join('');
 
 /* ---------- luzes: um cometa desce em espiral e acende cada lâmpada ---------- */
 const Luzes = (() => {
@@ -176,37 +175,72 @@ $('abrirCarta').onclick = async () => {
 /* ---------- toques na árvore ---------- */
 function tocar(g) {
   const t = g.dataset.tipo, i = +g.dataset.i;
-  if (corpo.dataset.estado === 'apagada') { if (t === 'estrela') acender(); return; }
+  if (corpo.dataset.estado === 'introducao') { if (t === 'estrela') descer(); return; }
   if (corpo.dataset.estado !== 'acesa') return;
   if (t === 'bola') { origem = g; textoEl.getAnimations().forEach(a => a instanceof CSSAnimation || a.cancel()); preencher(i); abrir($('dlgBola'), bolaEl); } else if (t === 'presente') { estado('modal'); mostrarPresente(i); } else mostrarEstrela();
 }
 $('itens').addEventListener('click', e => { const g = e.target.closest('.item'); if (g) tocar(g); });
-function acender() { corpo.classList.add('lit'); Som.iniciar(); Luzes.acender(); anima(document.querySelector('.topo-estrela img'), [{ transform: 'scale(1)' }, { transform: 'scale(1.35) rotate(8deg)', offset: .3 }, { transform: 'none' }], 1300); document.querySelector('.topo-estrela').setAttribute('aria-label', 'Estrela: nosso tempo juntos e a carta'); estado('acesa'); }
+$('estrela').addEventListener('click', () => tocar($('estrela')));
 
-/* ---------- introdução ---------- */
-document.querySelector('.intro-para').textContent = `Para ${H.para}`; document.querySelector('.intro-de').textContent = `com amor, ${H.de}`;
-let fimIntro;
-function entrar() { if (corpo.dataset.estado !== 'introducao') return; clearTimeout(fimIntro); estado('apagada'); $('arvore').inert = false; }
-$('intro').onclick = entrar;
-const prontas = [...document.querySelectorAll('.fundo img,.pinheiro,.item img:not(.mini)')].map(im => im.decode().catch(() => {}));
+/* ---------- estrela: posição no céu, na árvore e o caminho entre as duas ---------- */
+const astro = $('estrela'), arv = $('arvore'), DESCIDA = 3200;
+let naArvore = false;
+const noCeu = () => { const l = Math.min(innerWidth * .3, 170); return { x: innerWidth / 2, y: innerHeight * .24, l }; };
+const noTopo = () => ({ x: arv.offsetLeft + arv.offsetWidth * .4945, y: arv.offsetTop + arv.offsetHeight * .011, l: Math.max(arv.offsetWidth * .125, 44) });
+const pose = (p, base) => `translate3d(${(p.x - p.l / 2).toFixed(2)}px,${(p.y - p.l / 2).toFixed(2)}px,0) scale(${(p.l / base).toFixed(4)})`;
+let lado = 0;
+function posicionar() { if (corpo.dataset.estado === 'descendo') return; if (!naArvore) lado = noCeu().l; const p = naArvore ? noTopo() : noCeu(); if (naArvore) lado = p.l; astro.style.setProperty('--lado', lado + 'px'); astro.style.transform = pose(p, lado); }
+addEventListener('resize', posicionar); posicionar();
+const suave = t => t * t * t * (t * (6 * t - 15) + 10), lim = t => Math.min(1, Math.max(0, t));
+function trajeto() { // desce rumo ao centro, diminui e sobe até a ponta da árvore
+  const a = noCeu(), b = noTopo(), q = [];
+  for (let i = 0; i <= 60; i++) { const t = i / 60, m = suave(lim((t - .12) / .8)), d = Math.sin(Math.PI * lim(t / .94) ** .8) ** 2; q.push({ transform: pose({ x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m + innerHeight * .17 * d, l: a.l + (b.l - a.l) * m }, lado) }); }
+  return astro.animate(q, { duration: calmo ? 1 : DESCIDA, easing: 'linear', fill: 'forwards' });
+}
+
+/* ---------- da abertura à árvore: tudo espera o toque ---------- */
+const prontas = [...document.querySelectorAll('.mundo img,.pinheiro,.item img:not(.mini)')].map(im => im.decode().catch(() => {}));
 for (const n of [1, 2, 3]) for (const q of ['caixa', 'tampa']) new Image().src = `imagens/presente-${n}-${q}.webp`;
-Promise.race([Promise.all(prontas), new Promise(r => setTimeout(r, 7000))]).then(() => { estado('introducao'); fimIntro = setTimeout(entrar, 5500); });
+async function descer() {
+  estado('descendo'); Som.iniciar();
+  await Promise.all([espera(380), Promise.race([Promise.all(prontas), new Promise(r => setTimeout(r, 6000))])]);
+  corpo.classList.add('desceu'); Neve.descida();
+  const voo = trajeto(); await voo.finished.catch(() => {});
+  naArvore = true; estado('pousada'); posicionar(); voo.cancel(); acender();
+}
+function acender() {
+  corpo.classList.add('lit'); Luzes.acender(); arv.inert = false; astro.setAttribute('aria-label', 'Estrela: nosso tempo juntos e a carta');
+  astro.querySelector('.astro-flutua').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)', offset: .3 }, { transform: 'scale(1)' }], { duration: calmo ? 1 : 1400, easing: 'ease-in-out' }); estado('acesa');
+}
+
+/* ---------- textos da abertura ---------- */
+{ const i = new Date(H.inicio), h = new Date(), ano = h.getMonth() < 6 ? h.getFullYear() - 1 : h.getFullYear();
+  const natal = Math.max(1, ano - i.getFullYear() + (i <= new Date(i.getFullYear(), 11, 25, 23, 59) ? 1 : 0));
+  $('mensagem').append(...H.abertura.map((t, n) => { const p = document.createElement('p'); p.textContent = t.replace('{natal}', natal + 'º'); p.style.setProperty('--n', n); return p; })); }
+$('astros').innerHTML = Array.from({ length: 64 }, (_, i) => { const d = i % 9 === 0 ? 2.6 : 1 + Math.random() * 1.1; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() ** 1.3 * 88).toFixed(1)}%;width:${d.toFixed(1)}px;height:${d.toFixed(1)}px;--o:${(.45 + Math.random() * .55).toFixed(2)};--t:${(1.6 + Math.random() * 3.6).toFixed(1)}s;--a:-${(Math.random() * 6).toFixed(1)}s"></i>`; }).join('');
 
 /* ---------- final ---------- */
 $('finalTitulo').textContent = H.final.titulo; $('finalTexto').textContent = H.final.texto;
 if (H.final.imagem) { const im = $('finalImg'); im.onload = () => im.hidden = false; im.src = H.final.imagem; }
 $('coracoes').innerHTML = Array.from({ length: 22 }, (_, i) => { const w = 16 + (i * 13) % 34; return `<svg viewBox="0 0 24 24" width="${w}" style="left:${(i * 37) % 100}%;--b:${(i * 23) % 100}%;--dx:${(i * 29) % 90 - 45}px;--r:${(i * 31) % 60 - 30}deg;animation-duration:${7 + (i * 7) % 8}s;animation-delay:${-(i * 5) % 13}s"><path d="M12 21C-4 11 3 2 8 3c2 0 4 2 4 4 0-2 2-4 4-4 5-1 12 8-4 18z"/></svg>`; }).join('');
-function concluir() { estado('concluido'); $('final').hidden = false; $('arvore').inert = true; $('finalTitulo').focus(); }
-$('rever').onclick = async () => { $('final').classList.add('saindo'); await espera(800); $('final').classList.remove('saindo'); $('final').hidden = true; $('arvore').inert = false; estado('acesa'); document.querySelector('.topo-estrela').focus({ focusVisible: false }); };
+function concluir() { estado('concluido'); $('final').hidden = false; arv.inert = astro.inert = true; $('finalTitulo').focus(); }
+$('rever').onclick = async () => { $('final').classList.add('saindo'); await espera(800); $('final').classList.remove('saindo'); $('final').hidden = true; arv.inert = astro.inert = false; estado('acesa'); astro.focus({ focusVisible: false }); };
 $('recomecar').onclick = () => location.reload();
 
-/* ---------- neve em três profundidades ---------- */
-{ const c = $('neve'), g = c.getContext('2d'); let W, A, fl, ant = 0;
-  const floco = document.createElement('canvas'); floco.width = floco.height = 32; { const q = floco.getContext('2d'), r = q.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, '#fff'); r.addColorStop(.35, '#ffffffd0'); r.addColorStop(1, '#fff0'); q.fillStyle = r; q.fillRect(0, 0, 32, 32); }
-  const medir = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; A = innerHeight; c.width = W * r; c.height = A * r; g.setTransform(r, 0, 0, r, 0, 0);
-    fl = Array.from({ length: Math.min(170, Math.round(W * A / 4200)) }, (_, i) => { const z = i % 14 === 0 ? 1 : i % 3 === 0 ? .45 : .2; return { x: Math.random() * W, y: Math.random() * A, d: 3 + z * 11 + Math.random() * 2, v: 16 + z * 52 + Math.random() * 8, o: z === 1 ? .4 : .45 + z * .7, f: Math.random() * 7, a: 6 + z * 26 }; }); };
-  const pinta = t => { const dt = Math.min(50, t - ant) / 1000; ant = t; g.clearRect(0, 0, W, A); const vento = Math.sin(t / 9000) * 10;
-    for (const p of fl) { p.y += p.v * dt; p.x += vento * dt * p.v / 40; if (p.y > A + 14) { p.y = -14; p.x = Math.random() * W; } if (p.x < -30) p.x = W + 20; if (p.x > W + 30) p.x = -20; g.globalAlpha = p.o; g.drawImage(floco, p.x + Math.sin(t / 1700 + p.f) * p.a - p.d / 2, p.y - p.d / 2, p.d, p.d); }
+/* ---------- neve: três camadas, cada floco com vida própria ---------- */
+const Neve = (() => {
+  const c = $('neve'), g = c.getContext('2d'); let W, A, fl, ant = 0, t0 = -1e9;
+  const sprite = nitidez => { const s = document.createElement('canvas'); s.width = s.height = 48; const q = s.getContext('2d'), r = q.createRadialGradient(24, 24, 0, 24, 24, 24); r.addColorStop(0, '#fff'); r.addColorStop(nitidez, '#ffffffd9'); r.addColorStop(1, '#fff0'); q.fillStyle = r; q.fillRect(0, 0, 48, 48); return s; };
+  const nitido = sprite(.42), macio = sprite(.08), al = (a, b) => a + Math.random() * (b - a);
+  //             parte  tamanho    segundos  opacidade  balanço   câmera
+  const CAMADAS = [[.55, [1.6, 3.2], [14, 22], [.3, .65], [4, 12], .25], [.33, [3.4, 6], [8, 15], [.5, .95], [10, 24], .6], [.12, [10, 20], [5, 10], [.18, .42], [18, 44], 1.2]];
+  const nascer = (p, topo) => { const [, d, s, o, b] = p.c; p.d = al(...d); p.v = (A + 40) / al(...s); p.o = al(...o); p.b = al(...b); p.w = al(.35, .95); p.f = al(0, 7); p.f2 = al(0, 7); p.dx = al(-9, 9); p.x = al(-20, W + 20); p.y = topo ? al(-60, -20) : al(-20, A); return p; };
+  const medir = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; A = innerHeight; c.width = W * r; c.height = A * r; g.setTransform(r, 0, 0, r, 0, 0); const n = Math.min(210, Math.round(W * A / 2600)); fl = CAMADAS.flatMap(k => Array.from({ length: Math.round(n * k[0]) }, () => nascer({ c: k }))); };
+  const pinta = t => { const dt = Math.min(50, t - ant) / 1000; ant = t; const e = (t - t0) / DESCIDA, cam = e > 0 && e < 1 ? Math.sin(Math.PI * e) ** 2 * A * .55 : 0; g.clearRect(0, 0, W, A);
+    for (const p of fl) { p.y += (p.v - cam * p.c[5]) * dt; p.x += p.dx * dt; if (p.y > A + 24) nascer(p, true); else if (p.y < -64) p.y = A + 20; const s = t / 1000 * p.w;
+      g.globalAlpha = p.o * (.82 + .18 * Math.sin(s * 1.7 + p.f2)); g.drawImage(p.c === CAMADAS[2] ? macio : nitido, p.x + Math.sin(s + p.f) * p.b + Math.sin(s * 2.3 + p.f2) * p.b * .3 - p.d / 2, p.y - p.d / 2, p.d, p.d); }
     if (!calmo) requestAnimationFrame(pinta); };
-  medir(); let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg || innerHeight > A) { larg = innerWidth; medir(); if (calmo) pinta(0); } }); pinta(0); }
+  medir(); let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg || innerHeight > A) { larg = innerWidth; medir(); if (calmo) pinta(0); } }); pinta(0);
+  return { descida() { t0 = performance.now(); } };
+})();
 })();

@@ -20,4 +20,4 @@ O site pede aos buscadores que não o indexem, mas qualquer pessoa com o link co
 
 ## Créditos
 
-Código próprio. As imagens da pasta `imagens/` foram geradas por IA para este presente. Fontes Yeseva One e Overlock (SIL Open Font License, em `fontes/`). "Noite Feliz", de Franz Gruber (1818), em domínio público.
+Código próprio. As imagens da pasta `imagens/` foram geradas por IA para este presente. Fontes Yeseva One, Overlock e Parisienne (SIL Open Font License, em `fontes/`). "Noite Feliz", de Franz Gruber (1818), em domínio público.
