@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a2a3a">
+<title>Um presente de Natal para você</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcf5c' d='M16 2l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-estado="introducao">
+<div class="ceu" aria-hidden="true">
+  <div class="estrelas"></div>
+  <div class="lua"></div>
+</div>
+<div class="vila" id="vila" aria-hidden="true"></div>
+
+<main class="cena">
+  <div class="arvore" id="arvore" inert>
+    <p class="dica" id="dica">Toque na estrela
+      <svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 2c4 9-3 15 0 28M5 23l7 8 7-9"/></svg>
+    </p>
+    <svg id="svgArvore" viewBox="0 0 400 620" role="group" aria-label="Árvore de Natal"></svg>
+  </div>
+</main>
+<canvas class="neve" id="neve" aria-hidden="true"></canvas>
+
+<header class="topo">
+  <div class="varal" id="varal" role="progressbar" aria-label="Surpresas abertas" aria-valuemin="0" aria-valuenow="0"></div>
+  <button class="som" id="som" type="button" aria-pressed="false" aria-label="Desligar a música"></button>
+</header>
+
+<button class="intro" id="intro" type="button">
+  <span class="intro-para"></span>
+  <span class="intro-de"></span>
+</button>
+
+<dialog id="dlgBola" class="dlg" aria-labelledby="bolaTitulo">
+  <button class="fechar" type="button" aria-label="Fechar"></button>
+  <div class="bola">
+    <div class="bola-tampa"></div>
+    <div class="bola-foto"><img id="bolaFoto" alt=""></div>
+  </div>
+  <h2 id="bolaTitulo"></h2>
+  <p id="bolaLegenda" class="legenda"></p>
+  <nav class="passos" aria-label="Lembranças">
+    <button type="button" id="bolaAnt" aria-label="Lembrança anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <span id="bolaNum" aria-live="polite"></span>
+    <button type="button" id="bolaProx" aria-label="Próxima lembrança"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+  </nav>
+</dialog>
+
+<dialog id="dlgPresente" class="dlg" aria-labelledby="presTitulo">
+  <button class="fechar" type="button" aria-label="Fechar"></button>
+  <div class="palco">
+    <article class="cartao" id="cartao">
+      <h2 id="presTitulo"></h2>
+      <p id="presTexto"></p>
+      <p id="presValidade" class="validade"></p>
+    </article>
+    <div class="caixa"><div class="tampa"></div></div>
+  </div>
+  <button type="button" class="botao" id="presGuardar">Guardar na caixa</button>
+</dialog>
+
+<dialog id="dlgEstrela" class="dlg" aria-labelledby="estTitulo">
+  <button class="fechar" type="button" aria-label="Fechar"></button>
+  <section id="parteContador">
+    <h2 id="estTitulo">Estamos juntos há</h2>
+    <div class="contador" id="contador"></div>
+    <button type="button" class="envelope" id="abrirCarta">
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <rect width="240" height="150" rx="6" fill="#f6dcd4"/><path d="M0 146L92 70M240 146L148 70" stroke="#dba79c" stroke-width="2"/>
+        <path d="M0 6Q0 0 6 0H234Q240 0 240 6L126 88Q120 92 114 88Z" fill="#fbeae4" stroke="#dba79c" stroke-width="2"/>
+        <path d="M120 98c-22-15-17-32-7-32 4 0 7 4 7 7 0-3 3-7 7-7 10 0 15 17-7 32z" fill="#c42f4b"/>
+      </svg>
+      <span>Abrir a carta</span>
+    </button>
+  </section>
+  <section id="parteCarta" class="carta" tabindex="0" hidden></section>
+</dialog>
+
+<section class="final" id="final" hidden aria-labelledby="finalTitulo">
+  <div class="coracoes" id="coracoes" aria-hidden="true"></div>
+  <div class="final-miolo">
+    <img id="finalImg" alt="" hidden>
+    <h1 id="finalTitulo" tabindex="-1"></h1>
+    <p id="finalTexto"></p>
+    <button type="button" class="botao" id="rever">Rever a árvore</button>
+    <button type="button" class="botao simples" id="recomecar">Começar de novo</button>
+  </div>
+</section>
+<noscript>Este presente precisa do JavaScript ligado no navegador.</noscript>
+<script src="historia.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
