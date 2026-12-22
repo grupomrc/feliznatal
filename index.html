@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body data-estado="introducao">
+<div class="camera" id="camera">
 <div class="mundo" aria-hidden="true">
   <div class="camada-ceu"></div>
   <div class="astros" id="astros"></div>
@@ -27,21 +28,24 @@
 <main class="cena">
   <div class="arvore" id="arvore" inert>
     <div class="chao" aria-hidden="true"></div>
+    <div class="faixas" id="faixas" aria-hidden="true"></div>
     <img class="pinheiro" src="imagens/arvore-apagada.webp" alt="">
     <img class="pinheiro acesa" src="imagens/arvore-acesa.webp" alt="">
     <canvas id="luzes" aria-hidden="true"></canvas>
     <div id="itens" role="group" aria-label="Árvore de Natal"></div>
   </div>
-  <button type="button" class="astro topo-estrela" id="estrela" data-tipo="estrela" aria-label="Tocar na estrela para começar">
-    <span class="astro-flutua">
-      <span class="halo"></span>
-      <span class="raios"><i></i><i></i><i></i><i></i></span>
-      <img src="imagens/estrela.webp" alt="">
-      <span class="nucleo"></span>
-      <span class="cintilas"><i></i><i></i><i></i><i></i><i></i></span>
-    </span>
-  </button>
 </main>
+</div>
+<button type="button" class="astro topo-estrela" id="estrela" data-tipo="estrela" aria-label="Tocar na estrela para começar">
+  <span class="astro-flutua">
+    <span class="halo"></span>
+    <span class="raios"><i></i><i></i><i></i><i></i></span>
+    <img src="imagens/estrela.webp" alt="">
+    <span class="nucleo"></span>
+    <span class="cintilas"><i></i><i></i><i></i><i></i><i></i></span>
+  </span>
+</button>
+<div class="veu" id="veu" aria-hidden="true"></div>
 <canvas class="neve" id="neve" aria-hidden="true"></canvas>
 
 <header class="topo">
@@ -55,13 +59,9 @@
 </div>
 
 <dialog id="dlgBola" class="dlg" aria-labelledby="bolaTitulo">
-  <button class="fechar" type="button" aria-label="Fechar"></button>
-  <div class="bola">
-    <img class="bola-vidro" id="bolaVidro" src="imagens/bola-vermelha.webp" alt="">
-    <div class="bola-foto"><img id="bolaFoto" alt=""></div>
-  </div>
-  <div class="bola-texto"><h2 id="bolaTitulo"></h2>
-  <p id="bolaLegenda" class="legenda"></p></div>
+  <button class="fechar" type="button" aria-label="Voltar para a árvore"></button>
+  <div class="trilho" id="trilho"></div>
+  <div class="bola-texto" id="bolaTexto"><h2 id="bolaTitulo"></h2><p id="bolaLegenda"></p></div>
   <nav class="passos" aria-label="Lembranças">
     <button type="button" id="bolaAnt" aria-label="Lembrança anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
     <span id="bolaNum" aria-live="polite"></span>
@@ -69,31 +69,25 @@
   </nav>
 </dialog>
 
-<dialog id="dlgPresente" class="dlg" aria-labelledby="presTitulo">
-  <button class="fechar" type="button" aria-label="Fechar"></button>
-  <div class="palco">
-    <div class="brilho"></div>
-    <article class="cartao" id="cartao">
-      <h2 id="presTitulo"></h2>
-      <p id="presTexto"></p>
-      <p id="presValidade" class="validade"></p>
-    </article>
-    <div class="caixa" id="caixa"><img id="caixaCorpo" alt=""><img class="tampa" id="caixaTampa" alt=""></div>
-  </div>
-  <button type="button" class="botao" id="presGuardar">Guardar na caixa</button>
+<dialog id="dlgPresente" class="dlg" aria-labelledby="valeNome">
+  <button class="fechar" type="button" aria-label="Guardar o presente"></button>
+  <div class="brilho" id="brilho"></div>
+  <div class="caixa" id="caixa"><img id="caixaCorpo" alt=""><img class="tampa" id="caixaTampa" alt=""></div>
+  <div id="lugarVale"></div>
 </dialog>
 
 <dialog id="dlgEstrela" class="dlg" aria-labelledby="estTitulo">
-  <button class="fechar" type="button" aria-label="Fechar"></button>
-  <section id="parteContador">
-    <h2 id="estTitulo">Estamos juntos há</h2>
+  <button class="fechar" type="button" aria-label="Voltar para a árvore"></button>
+  <section class="tempo" id="tempo">
+    <h2 id="estTitulo">Nossa estrela brilha há</h2>
     <div class="contador" id="contador"></div>
-    <button type="button" class="envelope" id="abrirCarta">
-      <span class="env" aria-hidden="true"><i class="env-fundo"></i><i class="env-papel"></i><i class="env-frente"></i><i class="env-aba"></i><i class="env-lacre"><svg viewBox="0 0 24 24"><path d="M12 20C-1 11 4 4 8.5 5 10.5 5 12 7 12 8.5 12 7 13.5 5 15.5 5 20 4 25 11 12 20z"/></svg></i></span>
-      <span class="env-texto">Abrir a carta</span>
-    </button>
+    <p class="contando">e contando…</p>
+    <p class="relogio" id="relogio" role="timer"></p>
+    <p class="desde" id="desde"></p>
+    <p class="aviso" id="aviso"></p>
   </section>
-  <section id="parteCarta" class="carta" tabindex="0" hidden></section>
+  <div class="correio" id="correio"></div>
+  <div class="rolo" id="rolo" tabindex="0" hidden></div>
 </dialog>
 
 <section class="final" id="final" hidden aria-labelledby="finalTitulo">

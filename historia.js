@@ -34,11 +34,12 @@ window.HISTORIA = {
     { foto: `fotos/lembranca-10.jpg`, titulo: `Abraço apertado`, legenda: `Duas línguas de fora e o melhor abraço que existe.` },
   ],
 
-  // Os 3 presentes. tipo: `vale` ou `carta`. validade é opcional (deixe `` para esconder)
+  // Os 3 presentes. tipo é o título grande do bilhete: `Vale`, `Promessa`, `Carta`....
+  // validade é opcional (deixe `` para esconder). imagem: qualquer foto da pasta "fotos"
   presentes: [
-    { tipo: `vale`, titulo: `Vale um jantar`, texto: `Você escolhe o lugar e eu cuido do resto.`, validade: `Válido até 14 de fevereiro` },
-    { tipo: `carta`, titulo: `Uma promessa`, texto: `Continuar escolhendo você todos os dias, nos fáceis e nos difíceis, e nunca deixar faltar risada.`, validade: `` },
-    { tipo: `vale`, titulo: `Vale um dia inteiro nosso`, texto: `Sem celular e sem pressa, só nós dois.`, validade: `Não vence nunca` },
+    { tipo: `Vale`, titulo: `Um jantar a dois`, texto: `Você escolhe o lugar e eu cuido do resto.`, validade: `Válido até 14 de fevereiro`, imagem: `fotos/lembranca-09.jpg` },
+    { tipo: `Promessa`, titulo: `Continuar escolhendo você`, texto: `Todos os dias, nos fáceis e nos difíceis, e nunca deixar faltar risada.`, validade: ``, imagem: `fotos/lembranca-07.jpg` },
+    { tipo: `Vale`, titulo: `Um dia inteiro nosso`, texto: `Sem celular e sem pressa, só nós dois.`, validade: `Não vence nunca`, imagem: `fotos/lembranca-04.jpg` },
   ],
 
   // A carta que abre na estrela. Deixe uma linha em branco entre os parágrafos.
