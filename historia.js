@@ -44,18 +44,10 @@ window.HISTORIA = {
 
   // A carta que abre na estrela. Deixe uma linha em branco entre os parágrafos.
   carta: {
-    titulo: `Carol, meu amor,`,
-    texto: `Eu queria te dar um presente que não coubesse em uma caixa. Então juntei um pouco da nossa história e pendurei em uma árvore.
+    titulo: `Minha princesa,`,
+    texto: `Eu sei o quanto tudo isso tem sido difícil, eu queria poder pegar todas essas dificuldades e problemas que você vem enfrentando, quero poder te dar um presente que não exista caixa no mundo que caiba, como ainda não consigo, juntei um pouco da nossa história pra te dar de presente.
 
-Desde 24 de maio de 2025, os meus dias têm você. E eu descobri que gosto de tudo ao seu lado: das viagens na neve, das fotos no espelho e principalmente das caretas que a gente faz quando deveria sair bonito.
-
-Você me faz rir quando eu nem estava esperando. Com você eu posso ser bobo, posso ser sério, posso só ficar quieto te abraçando. E em todas essas versões eu sou feliz.
-
-Obrigado por cada momento que está nesta árvore e por todos os que não couberam nela.
-
-Que no ano que vem a gente tenha novas fotos, novos lugares e as mesmas risadas.
-
-Feliz Natal. Eu te amo.`,
+Desde o dia 24 de maio de 2025 os meus dias têm você. E eu descobri que gosto de tudo que estiver com você ao meu lado, desde as viagens internacionais às nossas idas ao centenário, e principalmente dos nossos planos malucos para caber mais um pitucho ou a Meg no seu quarto! Mas o que eu quero que você saiba é que eu te amo muitoooooooo e que eu sempre estarei aqui ao seu lado independente do que acontecer.`,
     fotos: [
       { foto: `fotos/carta-01.jpg`, legenda: `Eu e você` },
       { foto: `fotos/carta-02.jpg`, legenda: `Meu sol` },
